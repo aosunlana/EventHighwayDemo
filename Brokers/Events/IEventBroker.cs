@@ -4,6 +4,6 @@
 
 namespace EventHighwayDemo.Brokers.Events
 {
-    public interface IEventBroker
+    public partial interface IEventBroker
     { }
 }

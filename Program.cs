@@ -2,6 +2,16 @@
 // Copyright (c) The Standard Organization, a coalition of the Good-Hearted Engineers 
 // ----------------------------------------------------------------------------------
 
+using EventHighwayDemo.Brokers.Events;
+using EventHighwayDemo.Brokers.Storages;
+using EventHighwayDemo.Services.EventAddresses.V1;
+using EventHighwayDemo.Services.EventListeners.V1;
+using EventHighwayDemo.Services.Events.V1;
+using EventHighwayDemo.Services.Students;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+
 namespace EventHighwayDemo
 {
     public class Program
@@ -9,29 +19,35 @@ namespace EventHighwayDemo
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
-
-            // Add services to the container.
-
             builder.Services.AddControllers();
-            // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-            builder.Services.AddOpenApi();
+            //builder.Services.AddOpenApi();
+            RegisterBrokers(builder);
+            RegisterServices(builder);
+            var webApplication = builder.Build();
 
-            var app = builder.Build();
-
-            // Configure the HTTP request pipeline.
-            if (app.Environment.IsDevelopment())
+            if (webApplication.Environment.IsDevelopment())
             {
-                app.MapOpenApi();
+                //webApplication.MapOpenApi();
             }
 
-            app.UseHttpsRedirection();
+            webApplication.UseHttpsRedirection();
+            webApplication.UseAuthorization();
+            webApplication.MapControllers();
+            webApplication.Run();
+        }
 
-            app.UseAuthorization();
+        private static void RegisterBrokers(WebApplicationBuilder builder)
+        {
+            builder.Services.AddTransient<IEventBroker, EventBroker>();
+            builder.Services.AddTransient<IStorageBroker, StorageBroker>();
+        }
 
-
-            app.MapControllers();
-
-            app.Run();
+        private static void RegisterServices(WebApplicationBuilder builder)
+        {
+            builder.Services.AddTransient<IEventAddressV1Service, EventAddressV1Service>();
+            builder.Services.AddTransient<IEventListenerV1Service, EventListenerV1Service>();
+            builder.Services.AddTransient<IEventV1Service, EventV1Service>();
+            builder.Services.AddTransient<IStudentService, StudentService>();
         }
     }
 }
