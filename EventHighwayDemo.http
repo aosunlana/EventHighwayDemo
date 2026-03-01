@@ -1,0 +1,6 @@
+@EventHighwayDemo_HostAddress = http://localhost:5090
+
+GET {{EventHighwayDemo_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
